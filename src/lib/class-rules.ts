@@ -7,7 +7,6 @@ export type EntryCard =
   | "dailyLog"
   | "weeklyOverview"
   | "tasks";
-export type LeaderboardGroup = "memorization" | "recitation";
 export type ActivityKind = "memorization" | "submission";
 export type Subtype = "recitation" | "reading" | "tavashih" | "tartil" | "anthem";
 
@@ -15,10 +14,6 @@ const ALWAYS: EntryCard[] = ["sessions", "attendance", "leaderboard"];
 
 export function entryCards(type: ClassType): EntryCard[] {
   return type === "hifz" ? [...ALWAYS, "dailyLog", "weeklyOverview"] : [...ALWAYS, "tasks"];
-}
-
-export function leaderboardGroups(type: ClassType): LeaderboardGroup[] {
-  return type === "hifz" ? ["memorization"] : ["memorization", "recitation"];
 }
 
 export function activityKinds(type: ClassType): ActivityKind[] {

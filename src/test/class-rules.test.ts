@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   activityKinds,
   entryCards,
-  leaderboardGroups,
   submissionSubtypes,
 } from "@/lib/class-rules";
 
@@ -25,11 +24,6 @@ describe("class type rules", () => {
     expect(entryCards("other")).toContain("tasks");
     expect(entryCards("other")).not.toContain("dailyLog");
     expect(entryCards("other")).not.toContain("weeklyOverview");
-  });
-
-  it("ranks only memorization in Hifz and two groups elsewhere", () => {
-    expect(leaderboardGroups("hifz")).toEqual(["memorization"]);
-    expect(leaderboardGroups("other")).toEqual(["memorization", "recitation"]);
   });
 
   it("never offers tavashih or any submission task in a Hifz class", () => {

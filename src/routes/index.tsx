@@ -124,10 +124,10 @@ function Index() {
         <Phone code="J" label="تکلیف بسته‌شده" note="کارت جشن با نمره؛ تلاش‌ها فقط خواندنی">
           <ClosedTask />
         </Phone>
-        <Phone code="K1" label="جدول امتیازات — کلاس‌های دیگر" note="دو گروه: حفظ و قرائت">
+        <Phone code="K1" label="جدول امتیازات — کلاس‌های دیگر" note="یک جدول برای کل کلاس، بدون گروه‌بندی">
           <Leaderboard type="other" />
         </Phone>
-        <Phone code="K2" label="جدول امتیازات — کلاس حفظ" note="فقط گروه حفظ، بدون توشیح">
+        <Phone code="K2" label="جدول امتیازات — کلاس حفظ" note="همان جدول؛ هر کلاس جدول جدای خودش را دارد">
           <Leaderboard type="hifz" />
         </Phone>
       </BoardSection>

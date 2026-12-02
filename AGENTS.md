@@ -33,6 +33,6 @@ use the editor.
 
 - The app is a design board: `/` shows every screen inside `Phone` frames and `/style-guide` documents the look. Why: the deliverable is reviewable screens, not a navigable app.
 - Shared pieces live in `src/components/board/kit.tsx`; screens live in `src/components/board/screens-*.tsx` and are composed from the kit. Why: the style guide and the screens must render the same components.
-- What a class type offers (entry cards, leaderboard groups, activity kinds, submission subtypes) comes only from `src/lib/class-rules.ts`, covered by `src/test/class-rules.test.ts`. Why: one place decides Hifz vs other behaviour.
+- What a class type offers (entry cards, activity kinds, submission subtypes) comes only from `src/lib/class-rules.ts`, covered by `src/test/class-rules.test.ts`. Why: one place decides Hifz vs other behaviour.
 - All UI is Persian and RTL (`<html lang="fa" dir="rtl">`); show numbers through `fa()` from the kit. Why: digits must be Persian everywhere.
 - Colours, gradients and shadows are tokens in `src/styles.css`; components never use raw colour utilities. Why: the palette is documented from the same tokens.

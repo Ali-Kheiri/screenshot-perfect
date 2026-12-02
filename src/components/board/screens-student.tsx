@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { BookOpen, Check, Clock, Lock, Mic, Music, RefreshCw, Send, Star, type LucideIcon } from "lucide-react";
 
-import { leaderboardGroups, type ClassType, type LeaderboardGroup } from "@/lib/class-rules";
+import type { ClassType } from "@/lib/class-rules";
 import { cn } from "@/lib/utils";
 
-import { AudioPlayer, Btn, Card, Chip, IconBubble, LeaderRow, Mascot, Podium, Recorder, Screen, SectionLabel, Segmented, Step, STUDENTS, fa, type Tone } from "./kit";
+import { AudioPlayer, Btn, Card, Chip, IconBubble, LeaderRow, Mascot, Podium, Recorder, Screen, SectionLabel, Step, STUDENTS, fa, type Tone } from "./kit";
 import { STATUS, type TaskStatus } from "./screens-class";
 
 /* ---------- H. Student active tasks ---------- */
@@ -143,14 +143,12 @@ export function ClosedTask() {
 }
 
 /* ---------- K. Leaderboards ---------- */
-const GROUP_LABEL: Record<LeaderboardGroup, string> = { memorization: "حفظ", recitation: "قرائت" };
 const SCORES = [20, 19, 18, 17, 16, 15, 14, 12];
 
 export function Leaderboard({ type }: { type: ClassType }) {
-  const groups = leaderboardGroups(type).map((g) => GROUP_LABEL[g]);
-  const [group, setGroup] = useState(groups[0] ?? "حفظ");
+  // One table per class: every awarded score in the class counts, with no memorization/recitation split.
   const [scope, setScope] = useState("کل کلاس");
-  const shift = group === "قرائت" ? 5 : 4;
+  const shift = type === "hifz" ? 4 : 5;
   const ranked = STUDENTS.map((_, i) => STUDENTS[(i + shift) % STUDENTS.length] ?? "").map((name, i) => ({
     name,
     score: (SCORES[i] ?? 0) * (scope === "کل کلاس" ? 6 : 1),
@@ -158,15 +156,6 @@ export function Leaderboard({ type }: { type: ClassType }) {
   const me = ranked.findIndex((r) => r.name === "علی رضایی");
   return (
     <Screen title="جدول امتیازات" chip={<Chip tone={type === "hifz" ? "success" : "grape"}>{type === "hifz" ? "کلاس حفظ" : "کلاس عمومی"}</Chip>}>
-      {groups.length > 1 ? (
-        <Segmented options={groups} value={group} onChange={setGroup} />
-      ) : (
-        <Card className="flex items-center gap-2 p-3">
-          <IconBubble icon={BookOpen} tone="grape" className="size-10" />
-          <p className="flex-1 text-sm font-extrabold">گروه حفظ</p>
-          <Chip tone="muted">تنها گروه این کلاس</Chip>
-        </Card>
-      )}
       <div className="flex gap-2">
         {["این فعالیت", "کل کلاس"].map((s) => (
           <button
