@@ -100,10 +100,10 @@ function Index() {
         <Phone code="D1" label="فعالیت جدید — مرور و حفظ" note="در کلاس حفظ فقط همین نوع وجود دارد">
           <CreateActivity type="hifz" initial="memorization" />
         </Phone>
-        <Phone code="D2" label="فعالیت جدید — تکلیف ارسالی" note="کلاس‌های دیگر: نوع، توضیح، مهلت، نمره و صوت استاد">
+        <Phone code="D2" label="فعالیت جدید — تکلیف ارسالی" note="در کلاس‌های دیگر فقط همین نوع وجود دارد؛ مرور و حفظ ندارند">
           <CreateActivity type="other" initial="submission" />
         </Phone>
-        <Phone code="E" label="ثبت نمرهٔ مرور و حفظ" note="نمره، یادداشت کوتاه و نشان ذخیره برای هر نفر">
+        <Phone code="E" label="ثبت نمرهٔ مرور و حفظ" note="فقط کلاس حفظ: نمره، یادداشت کوتاه و نشان ذخیره برای هر نفر">
           <ScoringGrid />
         </Phone>
         <Phone code="F" label="نمای کلی تکلیف ارسالی" note="وضعیت هر دانش‌آموز با برچسب رنگی">

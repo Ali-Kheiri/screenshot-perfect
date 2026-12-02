@@ -225,9 +225,9 @@ export function ClassHome({ type, role }: { type: ClassType; role: Role }) {
 
 /* ---------- A. Session list ---------- */
 const SESSIONS = [
-  { title: "جلسهٔ ۱۴ · مرور سورهٔ نبأ", when: "چهارشنبه ۱۱ آذر · ۱۶:۳۰", present: 15, absent: 3, applied: true, acts: 3, mine: "present", due: 2 },
+  { title: "جلسهٔ ۱۴ · روخوانی سورهٔ نبأ", when: "چهارشنبه ۱۱ آذر · ۱۶:۳۰", present: 15, absent: 3, applied: true, acts: 3, mine: "present", due: 2 },
   { title: "جلسهٔ ۱۳ · تمرین ترتیل", when: "دوشنبه ۹ آذر · ۱۶:۳۰", present: 16, absent: 2, applied: true, acts: 2, mine: "absent", due: 0 },
-  { title: "جلسهٔ ۱۲ · حفظ سورهٔ نازعات", when: "شنبه ۷ آذر · ۱۶:۳۰", present: 17, absent: 1, applied: false, acts: 1, mine: "present", due: 1 },
+  { title: "جلسهٔ ۱۲ · قرائت سورهٔ نازعات", when: "شنبه ۷ آذر · ۱۶:۳۰", present: 17, absent: 1, applied: false, acts: 1, mine: "present", due: 1 },
 ] as const;
 
 export function SessionList({ role, empty }: { role: "instructor" | "student"; empty?: boolean }) {
@@ -273,7 +273,7 @@ export function SessionList({ role, empty }: { role: "instructor" | "student"; e
             <div className="flex items-center gap-1.5 border-t border-border pt-3">
               <span className="text-xs font-bold text-muted-foreground">{fa(s.acts)} فعالیت</span>
               <span className="flex-1" />
-              <Chip tone="grape">مرور و حفظ</Chip>
+              <Chip tone="primary">روخوانی</Chip>
               {s.acts > 1 && <Chip tone="teal">ترتیل</Chip>}
               {s.acts > 2 && <Chip tone="warning">توشیح</Chip>}
             </div>
@@ -308,7 +308,7 @@ function PointsRow({ title, amount, applied, tone }: { title: string; amount: st
 
 export function SessionDetail() {
   const acts: { title: string; type: string; meta: string; icon: LucideIcon; tone: Tone }[] = [
-    { title: "مرور سورهٔ نبأ", type: "مرور و حفظ", meta: "۱۵ از ۱۸ نمره ثبت شده", icon: BookOpen, tone: "grape" },
+    { title: "روخوانی صفحهٔ ۵۸۲", type: "روخوانی", meta: "مهلت: پنجشنبه ۱۲ آذر", icon: Mic, tone: "primary" },
     { title: "ترتیل آیات ۱ تا ۱۶", type: "ترتیل", meta: "مهلت: جمعه ۱۳ آذر", icon: Mic, tone: "teal" },
     { title: "توشیح «یا رسول‌الله»", type: "توشیح", meta: "مهلت: یکشنبه ۱۵ آذر", icon: Mic, tone: "warning" },
   ];
@@ -409,7 +409,7 @@ const KIND: Record<ActivityKind, { title: string; sub: string; icon: LucideIcon;
 
 export function CreateActivity({ type, initial }: { type: ClassType; initial: ActivityKind }) {
   const kinds = activityKinds(type);
-  const [kind, setKind] = useState<ActivityKind>(kinds.includes(initial) ? initial : "memorization");
+  const [kind, setKind] = useState<ActivityKind>(kinds.includes(initial) ? initial : (kinds[0] ?? "memorization"));
   const subtypes = submissionSubtypes(type);
   const [sub, setSub] = useState<Subtype>("tartil");
   return (
@@ -432,7 +432,7 @@ export function CreateActivity({ type, initial }: { type: ClassType; initial: Ac
         {kinds.length === 1 && (
           <div className="flex min-h-28 flex-col justify-center gap-1 rounded-3xl border-2 border-dashed border-border p-4 text-xs leading-5 text-muted-foreground">
             <Lock size={16} />
-            در کلاس حفظ تکلیف ارسالی نداریم.
+            {type === "hifz" ? "در کلاس حفظ تکلیف ارسالی نداریم." : "در کلاس عمومی مرور و حفظ نداریم."}
           </div>
         )}
       </div>

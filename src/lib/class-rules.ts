@@ -17,7 +17,8 @@ export function entryCards(type: ClassType): EntryCard[] {
 }
 
 export function activityKinds(type: ClassType): ActivityKind[] {
-  return type === "hifz" ? ["memorization"] : ["memorization", "submission"];
+  // Memorization review exists only in Hifz; other classes work only through submission tasks.
+  return type === "hifz" ? ["memorization"] : ["submission"];
 }
 
 export function submissionSubtypes(type: ClassType): Subtype[] {

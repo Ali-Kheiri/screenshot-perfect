@@ -31,4 +31,8 @@ describe("class type rules", () => {
     expect(activityKinds("hifz")).toEqual(["memorization"]);
     expect(submissionSubtypes("other")).toContain("tavashih");
   });
+
+  it("offers no memorization review in other classes, only submission tasks", () => {
+    expect(activityKinds("other")).toEqual(["submission"]);
+  });
 });
