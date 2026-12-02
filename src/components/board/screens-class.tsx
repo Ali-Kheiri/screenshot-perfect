@@ -44,7 +44,6 @@ import {
   Screen,
   SectionLabel,
   Segmented,
-  Skeleton,
   Stat,
   Step,
   STUDENTS,
@@ -70,70 +69,156 @@ export const STATUS: Record<TaskStatus, { label: string; tone: Tone }> = {
   closed: { label: "بسته‌شده", tone: "success" },
 };
 
-/* ---------- Branch page changes ---------- */
-const ENTRY: Record<EntryCard, { title: string; sub: string; icon: LucideIcon; tone: Tone }> = {
-  sessions: { title: "جلسات", sub: "فهرست جلسه‌های کلاس", icon: CalendarDays, tone: "primary" },
-  attendance: { title: "حضور و غیاب", sub: "ثبت حاضر و غایب", icon: ClipboardCheck, tone: "teal" },
-  leaderboard: { title: "جدول امتیازات", sub: "رتبه‌بندی کلاس", icon: Trophy, tone: "warning" },
-  dailyLog: { title: "گزارش روزانهٔ حفظ", sub: "حفظ جدید و مرور هر روز", icon: BookOpenCheck, tone: "success" },
-  weeklyOverview: { title: "نمای هفتگی کلاس", sub: "کل هفته در یک نگاه", icon: LayoutGrid, tone: "grape" },
-  tasks: { title: "تکالیف", sub: "ارسال صوت و بازخورد", icon: ListChecks, tone: "grape" },
+/* ---------- Class home (after instructor / student login) ---------- */
+export type Role = "instructor" | "student";
+
+const ENTRY: Record<EntryCard, { title: string; icon: LucideIcon; tone: Tone }> = {
+  sessions: { title: "جلسات", icon: CalendarDays, tone: "primary" },
+  attendance: { title: "حضور و غیاب", icon: ClipboardCheck, tone: "teal" },
+  leaderboard: { title: "جدول امتیازات", icon: Trophy, tone: "warning" },
+  dailyLog: { title: "گزارش روزانهٔ حفظ", icon: BookOpenCheck, tone: "success" },
+  weeklyOverview: { title: "نمای هفتگی کلاس", icon: LayoutGrid, tone: "grape" },
+  tasks: { title: "تکالیف", icon: ListChecks, tone: "grape" },
 };
 
-export function BranchChanges({ type }: { type: ClassType }) {
+type EntryInfo = { sub: string; badge?: string; badgeTone?: Tone };
+const ENTRY_INFO: Record<Role, Record<EntryCard, EntryInfo>> = {
+  instructor: {
+    sessions: { sub: "جلسهٔ بعد: شنبه 17:00", badge: "12 جلسه" },
+    attendance: { sub: "ثبت حاضر و غایب هر جلسه", badge: "امروز ثبت‌نشده", badgeTone: "warning" },
+    leaderboard: { sub: "رتبه‌بندی بچه‌های کلاس" },
+    dailyLog: { sub: "گزارش حفظ و مرور بچه‌ها", badge: "8 از 12", badgeTone: "success" },
+    weeklyOverview: { sub: "گزارش همهٔ بچه‌ها در هفت روز، در یک نگاه" },
+    tasks: { sub: "ساخت تکلیف و بررسی ارسال‌ها", badge: "3 منتظر بررسی", badgeTone: "primary" },
+  },
+  student: {
+    sessions: { sub: "جلسهٔ بعد: شنبه 17:00", badge: "12 جلسه" },
+    attendance: { sub: "حضور من در جلسه‌ها", badge: "10 از 12", badgeTone: "success" },
+    leaderboard: { sub: "ببین کجای جدول هستی", badge: "رتبهٔ 4", badgeTone: "warning" },
+    dailyLog: { sub: "حفظ جدید و مرور هر روز", badge: "7 روز پیاپی", badgeTone: "success" },
+    weeklyOverview: { sub: "گزارش هفت روز کلاس، در یک نگاه" },
+    tasks: { sub: "ارسال صوت و دیدن بازخورد", badge: "4 فعال", badgeTone: "primary" },
+  },
+};
+
+function homeStats(type: ClassType, role: Role): { value: string; label: string }[] {
   const hifz = type === "hifz";
+  return role === "instructor"
+    ? [
+        { value: "12", label: "دانش‌آموز" },
+        { value: "10", label: "حاضر امروز" },
+        hifz ? { value: "8", label: "گزارش امروز" } : { value: "3", label: "منتظر بررسی" },
+      ]
+    : [
+        { value: "102", label: "امتیاز من" },
+        { value: "4", label: "رتبهٔ من" },
+        hifz ? { value: "7", label: "روز پیاپی" } : { value: "4", label: "تکلیف فعال" },
+      ];
+}
+
+function TodayCard({ type, role }: { type: ClassType; role: Role }) {
+  if (role === "instructor") {
+    const hifz = type === "hifz";
+    return (
+      <Card className="flex flex-col gap-3">
+        <div className="flex items-center gap-3">
+          <IconBubble icon={hifz ? BookOpenCheck : Mic} tone={hifz ? "success" : "primary"} />
+          <div className="min-w-0 flex-1">
+            <p className="text-[15px] font-extrabold">{hifz ? "گزارش امروز کلاس" : fa("3 ارسال منتظر بررسی")}</p>
+            <p className="text-xs leading-5 text-muted-foreground">
+              {hifz ? fa("8 از 12 نفر ثبت کرده‌اند؛ 4 نفر هنوز مانده‌اند.") : fa("روخوانی صفحهٔ 582 و 2 تکلیف دیگر")}
+            </p>
+          </div>
+        </div>
+        {hifz && (
+          <div className="h-2 overflow-hidden rounded-full bg-success-soft" role="img" aria-label={fa("8 از 12")}>
+            <div className="h-full w-2/3 rounded-full bg-success" />
+          </div>
+        )}
+        <Btn full icon={hifz ? CalendarDays : Check}>{hifz ? "دیدن گزارش‌های امروز" : "بررسی ارسال‌ها"}</Btn>
+      </Card>
+    );
+  }
+  const hifz = type === "hifz";
+  return (
+    <div className="flex flex-col gap-3 rounded-3xl bg-warning-soft p-4 ring-2 ring-warning">
+      <div className="flex items-center gap-3">
+        <Mascot size={56} />
+        <div className="min-w-0 flex-1">
+          <p className="text-[15px] font-extrabold">{hifz ? "گزارش امروز هنوز ثبت نشده" : "یک تکلیف نیاز به اصلاح دارد"}</p>
+          <p className="text-xs leading-5 text-warning-strong">
+            {hifz ? "حفظ جدید و مرورت را بنویس تا زنجیره‌ات نشکند." : fa("ترتیل آیات 1 تا 16 — 2 روز مانده")}
+          </p>
+        </div>
+      </div>
+      <Btn full icon={hifz ? BookOpenCheck : Mic}>{hifz ? "ثبت گزارش امروز" : "دیدن تکلیف"}</Btn>
+    </div>
+  );
+}
+
+export function ClassHome({ type, role }: { type: ClassType; role: Role }) {
+  const hifz = type === "hifz";
+  const cards = entryCards(type);
   return (
     <Screen
       title={hifz ? "حفظ جزء سی‌ام" : "قرائت و ترتیل"}
       chip={<Chip tone={hifz ? "success" : "grape"}>{hifz ? "کلاس حفظ" : "کلاس عمومی"}</Chip>}
     >
-      <div className="rounded-3xl border-2 border-dashed border-border p-4">
-        <p className="mb-3 text-xs font-bold text-muted-foreground">صفحهٔ فعلی کلاس — بدون تغییر</p>
+      <div className="flex flex-col gap-4 rounded-[28px] bg-gradient-primary p-5 text-primary-foreground shadow-glow">
         <div className="flex items-center gap-3">
-          <Skeleton className="size-12" />
-          <div className="flex-1 space-y-2">
-            <Skeleton className="h-3 w-2/3" />
-            <Skeleton className="h-3 w-1/3" />
+          <Mascot size={64} mood="cheer" />
+          <div className="min-w-0 flex-1">
+            <span className="inline-flex rounded-full bg-card/25 px-2.5 py-1 text-[11px] font-bold">
+              {role === "instructor" ? "استاد کلاس" : "دانش‌آموز"}
+            </span>
+            <p className="mt-1 text-lg font-extrabold">{role === "instructor" ? "سلام استاد احمدی!" : "سلام علی!"}</p>
+            <p className="text-xs leading-5 opacity-90">
+              {role === "instructor" ? "امروز کلاس چه خبر است؟" : "خوش برگشتی؛ امروز هم بدرخش."}
+            </p>
           </div>
         </div>
-        <Skeleton className="mt-4 h-16 w-full rounded-2xl" />
+        <div className="grid grid-cols-3 gap-2">
+          {homeStats(type, role).map((s) => (
+            <div key={s.label} className="rounded-2xl bg-card/20 px-2 py-2.5 text-center">
+              <p className="text-xl font-black">{fa(s.value)}</p>
+              <p className="text-[11px] font-bold opacity-90">{s.label}</p>
+            </div>
+          ))}
+        </div>
       </div>
 
-      <SectionLabel trailing={<Chip tone="warning" icon={Plus}>اضافه می‌شود</Chip>}>ورودی‌های جدید</SectionLabel>
+      <SectionLabel>امروز</SectionLabel>
+      <TodayCard type={type} role={role} />
+
+      <SectionLabel>بخش‌های کلاس</SectionLabel>
       <div className="grid grid-cols-2 gap-3">
-        {entryCards(type).map((key) => {
+        {cards.map((key, i) => {
           const e = ENTRY[key];
-          const typed = key === "dailyLog" || key === "weeklyOverview" || key === "tasks";
+          const info = ENTRY_INFO[role][key];
+          const wide = cards.length % 2 === 1 && i === cards.length - 1;
           return (
-            <div key={key} className="relative flex min-h-32 flex-col gap-2 rounded-3xl bg-card p-4 shadow-card outline-2 outline-dashed outline-warning">
+            <button
+              key={key}
+              type="button"
+              className={cn(
+                "flex min-h-32 gap-2 rounded-3xl bg-card p-4 text-right shadow-card",
+                wide ? "col-span-2 min-h-0 items-center gap-3" : "flex-col",
+              )}
+            >
               <IconBubble icon={e.icon} tone={e.tone} />
-              <p className="text-sm font-extrabold">{e.title}</p>
-              <p className="text-[11px] leading-4 text-muted-foreground">{e.sub}</p>
-              <Chip tone={typed ? "warning" : "muted"} className="absolute left-3 top-3">
-                {typed ? (hifz ? "فقط حفظ" : "غیر حفظ") : "همیشه"}
-              </Chip>
-            </div>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-extrabold">{e.title}</span>
+                <span className="mt-0.5 block text-[11px] leading-4 text-muted-foreground">{fa(info.sub)}</span>
+              </span>
+              {info.badge ? (
+                <Chip tone={info.badgeTone ?? "muted"} className="self-start">{fa(info.badge)}</Chip>
+              ) : (
+                <ChevronLeft size={18} className={cn("text-muted-foreground", !wide && "self-end")} />
+              )}
+            </button>
           );
         })}
       </div>
-
-      <Card className="bg-warning-soft shadow-none">
-        <p className="mb-1 text-xs font-extrabold text-warning-strong">یادداشت طراحی</p>
-        <ul className="list-disc space-y-1 pr-4 text-xs leading-5 text-warning-strong">
-          {hifz ? (
-            <>
-              <li>جدول امتیازات یک جدول برای همین کلاس است، بدون گروه‌بندی.</li>
-              <li>توشیح در کلاس حفظ هیچ‌جا وجود ندارد: نه نوع و نه فیلتر.</li>
-              <li>کارت «تکالیف» نمایش داده نمی‌شود.</li>
-            </>
-          ) : (
-            <>
-              <li>جدول امتیازات یک جدول برای همین کلاس است، بدون گروه‌بندی.</li>
-              <li>گزارش روزانه و نمای هفتگی نمایش داده نمی‌شوند.</li>
-            </>
-          )}
-        </ul>
-      </Card>
     </Screen>
   );
 }

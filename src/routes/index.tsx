@@ -4,7 +4,7 @@ import { BoardHeader, BoardSection } from "@/components/board/board-header";
 import { Phone } from "@/components/board/kit";
 import {
   AttendanceSheet,
-  BranchChanges,
+  ClassHome,
   CreateActivity,
   ScoringGrid,
   SessionDetail,
@@ -66,12 +66,18 @@ function Index() {
         </nav>
       </BoardHeader>
 
-      <BoardSection id="branch" title="تغییرات صفحهٔ کلاس" intro="صفحهٔ فعلی کلاس دوباره طراحی نشده؛ فقط کارت‌های ورودی تازه با خط‌چین نارنجی نشان داده شده‌اند.">
-        <Phone code="۰۱" label="کلاس حفظ" note="جلسات، حضور و غیاب، امتیازات + گزارش روزانه و نمای هفتگی">
-          <BranchChanges type="hifz" />
+      <BoardSection id="branch" title="صفحهٔ کلاس پس از ورود" intro="اولین صفحه‌ای که استاد یا دانش‌آموز بعد از «ورود معلم» یا «ورود دانش‌آموز» می‌بیند. صفحهٔ اطلاعات کلی کلاس جداست و اینجا نیامده.">
+        <Phone code="۰۱" label="کلاس حفظ — استاد" note="خلاصهٔ کلاس، گزارش امروز بچه‌ها و پنج بخش کلاس">
+          <ClassHome type="hifz" role="instructor" />
         </Phone>
-        <Phone code="۰۲" label="کلاس‌های دیگر" note="جلسات، حضور و غیاب، امتیازات + تکالیف">
-          <BranchChanges type="other" />
+        <Phone code="۰۲" label="کلاس حفظ — دانش‌آموز" note="امتیاز، رتبه و روزهای پیاپی؛ یادآوری ثبت گزارش امروز">
+          <ClassHome type="hifz" role="student" />
+        </Phone>
+        <Phone code="۰۳" label="کلاس‌های دیگر — استاد" note="ارسال‌های منتظر بررسی و بخش تکالیف به‌جای گزارش روزانه">
+          <ClassHome type="other" role="instructor" />
+        </Phone>
+        <Phone code="۰۴" label="کلاس‌های دیگر — دانش‌آموز" note="تکلیف نیازمند اصلاح بالای صفحه برجسته می‌شود">
+          <ClassHome type="other" role="student" />
         </Phone>
       </BoardSection>
 
